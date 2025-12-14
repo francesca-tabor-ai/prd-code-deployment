@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glow Services | AI-Native Pipeline Demo</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #0a0a0f;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 200, 255, 0.3); border-radius: 3px; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.4s ease forwards; }
+    .pulse { animation: pulse 1.5s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // Glow brand colors
+    const GLOW = {
+      primary: '#00c8ff',      // Cyan/teal accent
+      secondary: '#00ff88',    // Green success
+      dark: '#0a0a0f',         // Deep background
+      card: '#12121a',         // Card background
+      border: 'rgba(0, 200, 255, 0.15)',
+      text: '#e8eaed',
+      muted: '#6b7280'
+    };
+
+    const PipelineDemo = () => {
+      const [phase, setPhase] = useState(0);
+      const [codeReady, setCodeReady] = useState(false);
+      const [deployState, setDeployState] = useState('idle');
+
+      const phases = [
+        { id: 0, name: 'PRD', icon: '📋' },
+        { id: 1, name: 'Spec', icon: '📐' },
+        { id: 2, name: 'Code', icon: '⚡' },
+        { id: 3, name: 'Gates', icon: '🛡️' },
+        { id: 4, name: 'Deploy', icon: '🚀' },
+      ];
+
+      useEffect(() => {
+        if (phase === 2) {
+          const t = setTimeout(() => setCodeReady(true), 400);
+          return () => clearTimeout(t);
+        }
+        setCodeReady(false);
+      }, [phase]);
+
+      useEffect(() => {
+        if (phase === 4) {
+          setDeployState('building');
+          const t1 = setTimeout(() => setDeployState('testing'), 1200);
+          const t2 = setTimeout(() => setDeployState('deploying'), 2400);
+          const t3 = setTimeout(() => setDeployState('live'), 3600);
+          return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+        }
+        setDeployState('idle');
+      }, [phase]);
+
+      useEffect(() => {
+        const onKey = (e) => {
+          if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); setPhase(p => Math.min(p + 1, 4)); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); setPhase(p => Math.max(p - 1, 0)); }
+          else if (e.key >= '1' && e.key <= '5') setPhase(parseInt(e.key) - 1);
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, []);
+
+      return (
+        <div style={{
+          minHeight: '100vh',
+          background: `linear-gradient(180deg, ${GLOW.dark} 0%, #0d0d14 100%)`,
+          color: GLOW.text,
+          padding: '1.5rem 2rem',
+          fontFamily: "'Inter', sans-serif"
+        }}>
+          {/* Header */}
+          <header style={{ textAlign: 'center', marginBottom: '2rem' }}>
+            <div style={{ marginBottom: '1rem' }}>
+              <svg width="120" height="32" viewBox="0 0 120 32" fill="none">
+                <text x="0" y="24" fill={GLOW.primary} fontSize="26" fontWeight="800" fontFamily="Inter">Glow</text>
+                <circle cx="108" cy="16" r="6" fill={GLOW.primary} opacity="0.6"/>
+                <circle cx="108" cy="16" r="3" fill={GLOW.primary}/>
+              </svg>
+            </div>
+            <h1 style={{
+              fontSize: '2.25rem',
+              fontWeight: 800,
+              color: '#fff',
+              marginBottom: '0.25rem'
+            }}>
+              PRD → Code → Deployment
+            </h1>
+            <p style={{ color: GLOW.muted, fontSize: '0.95rem' }}>
+              Device Insurance Auto-Approval • AI-Native Pipeline
+            </p>
+          </header>
+
+          {/* Navigation */}
+          <nav style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+            {phases.map((p, i) => (
+              <button
+                key={p.id}
+                onClick={() => setPhase(p.id)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  padding: '0.6rem 1rem',
+                  background: phase === p.id ? `${GLOW.primary}15` : 'transparent',
+                  border: phase === p.id ? `1.5px solid ${GLOW.primary}` : '1.5px solid rgba(255,255,255,0.08)',
+                  borderRadius: '8px',
+                  color: phase === p.id ? GLOW.primary : GLOW.muted,
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  transition: 'all 0.2s'
+                }}
+              >
+                <span>{p.icon}</span>
+                {p.name}
+                {i < 4 && <span style={{ color: phase > i ? GLOW.secondary : '#333', marginLeft: '0.25rem' }}>→</span>}
+              </button>
+            ))}
+          </nav>
+
+          {/* Progress */}
+          <div style={{ maxWidth: '600px', margin: '0 auto 2rem', height: '3px', background: 'rgba(255,255,255,0.05)', borderRadius: '2px' }}>
+            <div style={{ height: '100%', width: `${(phase + 1) * 20}%`, background: `linear-gradient(90deg, ${GLOW.primary}, ${GLOW.secondary})`, transition: 'width 0.4s', borderRadius: '2px' }} />
+          </div>
+
+          {/* Content */}
+          <main style={{ maxWidth: '1200px', margin: '0 auto', display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))' }}>
+            
+            {phase === 0 && (
+              <>
+                <Card title="Business Requirement" sub="Product Team Input">
+                  <Box accent="#fbbf24">
+                    <strong style={{color: '#fbbf24'}}>Feature Request</strong>
+                    <p style={{margin: '0.5rem 0 0', lineHeight: 1.6}}>
+                      Auto-approval for screen damage claims under £250 for low-risk customers. Real-time decisioning via Claims API.
+                    </p>
+                  </Box>
+                  <Row label="Priority" value="P1" />
+                  <Row label="Compliance" value="FCA Regulated" />
+                  <Row label="Timeline" value="4 days" highlight />
+                </Card>
+                <Card title="LLM Context Packet" sub="AI Factory Input">
+                  <Code code={`{
+  "domain": "InsurTech",
+  "tenant": "Glow Financial Services",
+  "constraints": {
+    "max_claim": 250.00,
+    "currency": "GBP",
+    "risk_threshold": 0.3
+  },
+  "compliance": ["FCA", "GDPR"]
+}`} />
+                  <Box accent={GLOW.secondary} style={{marginTop: '0.75rem'}}>
+                    <span>✓ RAG enriched from policy documents</span>
+                  </Box>
+                </Card>
+              </>
+            )}
+
+            {phase === 1 && (
+              <>
+                <Card title="Structured Specification" sub="AI-Generated Contract">
+                  <SpecTable rows={[
+                    ['API', 'POST /api/v1/claims/screen-damage/approve'],
+                    ['Logic', 'IF claim ≤ £250 AND risk ≤ 0.3 → APPROVE'],
+                    ['Output', '{"status": "APPROVED", "reason_code": "AUTO_250"}']
+                  ]} />
+                </Card>
+                <Card title="Governance Rules" sub="Compliance Layer">
+                  <RuleItem text="Decision logging with full audit trail" required />
+                  <RuleItem text="PII masking before storage" required />
+                  <RuleItem text="Deterministic logic for FCA review" required />
+                  <RuleItem text="Drift detection telemetry" />
+                </Card>
+              </>
+            )}
+
+            {phase === 2 && (
+              <>
+                <Card title="Generated C# Service" sub="AI Factory Output">
+                  <div style={{ opacity: codeReady ? 1 : 0, transform: codeReady ? 'none' : 'translateY(10px)', transition: 'all 0.4s' }}>
+                    <Code code={`[HttpPost("approve")]
+public async Task<IActionResult> ProcessClaim(ClaimRequest req)
+{
+    var decision = EvaluateClaim(req);
+    
+    await _audit.Log(new AuditEntry {
+        ClaimId = req.ClaimId,
+        Decision = decision.Status,
+        ReasonCode = decision.ReasonCode
+    });
+
+    return Ok(decision);
+}
+
+private ClaimDecision EvaluateClaim(ClaimRequest req)
+{
+    if (req.Amount <= 250.00m && 
+        req.DamageType == "SCREEN" && 
+        req.RiskScore <= 0.3)
+        return new ClaimDecision("APPROVED", "AUTO_250");
+    
+    return new ClaimDecision("MANUAL_REVIEW", "THRESHOLD");
+}`} />
+                  </div>
+                </Card>
+                <Card title="Generated Tests" sub="xUnit Coverage">
+                  <div style={{ opacity: codeReady ? 1 : 0, transform: codeReady ? 'none' : 'translateY(10px)', transition: 'all 0.5s 0.1s' }}>
+                    <Code code={`[Fact]
+public async Task ValidClaim_ReturnsApproved()
+{
+    var req = new ClaimRequest {
+        Amount = 199.99m,
+        DamageType = "SCREEN",
+        RiskScore = 0.15
+    };
+    
+    var result = await _controller.ProcessClaim(req);
+    
+    Assert.Equal("APPROVED", result.Status);
+}
+
+[Theory]
+[InlineData(300.00, 0.1)]  // Over limit
+[InlineData(200.00, 0.5)]  // High risk
+public async Task InvalidClaim_ReturnsManualReview(...)`} />
+                    <Box accent={GLOW.primary} style={{marginTop: '0.75rem'}}>
+                      <span>🤖 47 test cases generated</span>
+                    </Box>
+                  </div>
+                </Card>
+              </>
+            )}
+
+            {phase === 3 && (
+              <>
+                <Card title="Quality Gates" sub="CI/CD Validation">
+                  <Gate name="Linting" detail="0 errors" passed />
+                  <Gate name="Security Scan" detail="OWASP compliant" passed />
+                  <Gate name="Unit Tests" detail="47/47 passed" passed />
+                  <Gate name="Coverage" detail="94.2%" passed />
+                  <Gate name="Integration" detail="12/12 passed" passed />
+                </Card>
+                <Card title="Risk Mitigation" sub="Safeguards">
+                  <Safeguard threat="Hallucination" mitigation="RAG + strict JSON schema" pct={98} />
+                  <Safeguard threat="Logic Drift" mitigation="Baseline telemetry" pct={95} />
+                  <Safeguard threat="PII Leakage" mitigation="Field masking" pct={99} />
+                </Card>
+              </>
+            )}
+
+            {phase === 4 && (
+              <>
+                <Card title="Deployment Pipeline" sub="Azure Kubernetes">
+                  <Step n={1} name="Build Container" status={deployState === 'idle' ? 'pending' : 'done'} />
+                  <Step n={2} name="Run Tests" status={deployState === 'idle' ? 'pending' : deployState === 'building' ? 'active' : 'done'} />
+                  <Step n={3} name="Security Scan" status={['idle','building'].includes(deployState) ? 'pending' : deployState === 'testing' ? 'active' : 'done'} />
+                  <Step n={4} name="Deploy Staging" status={['idle','building','testing'].includes(deployState) ? 'pending' : deployState === 'deploying' ? 'active' : 'done'} />
+                  <Step n={5} name="Production" status={deployState === 'live' ? 'done' : 'pending'} />
+                </Card>
+                <Card title="Production Metrics" sub="Live Dashboard">
+                  {deployState === 'live' ? (
+                    <>
+                      <Row label="Response Time" value="42ms" highlight />
+                      <Row label="Auto-Approval" value="73.2%" />
+                      <Row label="Error Rate" value="0.01%" highlight />
+                      <Row label="Today" value="1,247 claims" />
+                      <div style={{
+                        marginTop: '1rem',
+                        padding: '1rem',
+                        background: `${GLOW.secondary}10`,
+                        border: `1px solid ${GLOW.secondary}40`,
+                        borderRadius: '8px',
+                        textAlign: 'center'
+                      }}>
+                        <div style={{fontSize: '1.75rem', marginBottom: '0.25rem'}}>🎉</div>
+                        <div style={{color: GLOW.secondary, fontWeight: 700}}>Live in Production</div>
+                        <div style={{color: GLOW.muted, fontSize: '0.75rem', marginTop: '0.25rem'}}>4 days (vs 8 weeks)</div>
+                      </div>
+                    </>
+                  ) : (
+                    <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: '200px', color: GLOW.muted}}>
+                      <div style={{textAlign: 'center'}}>
+                        <div className="pulse" style={{fontSize: '2rem', marginBottom: '0.5rem'}}>⏳</div>
+                        <div>Deploying...</div>
+                      </div>
+                    </div>
+                  )}
+                </Card>
+              </>
+            )}
+          </main>
+
+          {/* Footer */}
+          <footer style={{ textAlign: 'center', marginTop: '2rem', padding: '1rem', borderTop: '1px solid rgba(255,255,255,0.05)', color: GLOW.muted, fontSize: '0.7rem' }}>
+            <strong style={{color: GLOW.primary}}>Glow Services</strong> — Telco Vertical AI Cloud
+            <div style={{marginTop: '0.25rem'}}>← → Navigate • 1-5 Jump</div>
+          </footer>
+        </div>
+      );
+    };
+
+    // Components
+    const Card = ({ title, sub, children }) => (
+      <div className="fade-in" style={{
+        background: GLOW.card,
+        border: `1px solid ${GLOW.border}`,
+        borderRadius: '12px',
+        padding: '1.25rem'
+      }}>
+        <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#fff' }}>{title}</h3>
+        <div style={{ fontSize: '0.65rem', color: GLOW.muted, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem' }}>{sub}</div>
+        {children}
+      </div>
+    );
+
+    const Box = ({ accent, children, style }) => (
+      <div style={{
+        background: `${accent}10`,
+        border: `1px solid ${accent}30`,
+        borderRadius: '6px',
+        padding: '0.75rem',
+        fontSize: '0.8rem',
+        color: accent,
+        ...style
+      }}>{children}</div>
+    );
+
+    const Code = ({ code }) => (
+      <pre style={{
+        background: '#080810',
+        border: '1px solid rgba(255,255,255,0.06)',
+        borderRadius: '6px',
+        padding: '0.75rem',
+        overflow: 'auto',
+        fontSize: '0.68rem',
+        lineHeight: 1.5,
+        fontFamily: '"JetBrains Mono", monospace',
+        color: '#b8c0cc',
+        maxHeight: '300px',
+        margin: 0
+      }}><code>{code}</code></pre>
+    );
+
+    const Row = ({ label, value, highlight }) => (
+      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid rgba(255,255,255,0.04)', fontSize: '0.8rem' }}>
+        <span style={{ color: GLOW.muted }}>{label}</span>
+        <span style={{ color: highlight ? GLOW.secondary : GLOW.text, fontWeight: highlight ? 600 : 400 }}>{value}</span>
+      </div>
+    );
+
+    const SpecTable = ({ rows }) => (
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem' }}>
+        <tbody>
+          {rows.map(([k, v], i) => (
+            <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+              <td style={{ padding: '0.6rem 0', color: GLOW.primary, fontWeight: 600, width: '20%' }}>{k}</td>
+              <td style={{ padding: '0.6rem 0', color: GLOW.text, fontFamily: 'monospace', fontSize: '0.68rem' }}>{v}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+
+    const RuleItem = ({ text, required }) => (
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.6rem', background: 'rgba(0,200,255,0.03)', borderRadius: '6px', marginBottom: '0.5rem', fontSize: '0.8rem' }}>
+        {required && <span style={{ padding: '0.15rem 0.4rem', background: 'rgba(239,68,68,0.15)', color: '#f87171', borderRadius: '3px', fontSize: '0.6rem', fontWeight: 600 }}>REQ</span>}
+        {!required && <span style={{ padding: '0.15rem 0.4rem', background: 'rgba(251,191,36,0.15)', color: '#fbbf24', borderRadius: '3px', fontSize: '0.6rem', fontWeight: 600 }}>OPT</span>}
+        <span style={{ color: GLOW.text }}>{text}</span>
+      </div>
+    );
+
+    const Gate = ({ name, detail, passed }) => (
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.6rem', background: passed ? `${GLOW.secondary}08` : 'rgba(239,68,68,0.08)', border: `1px solid ${passed ? GLOW.secondary : '#ef4444'}25`, borderRadius: '6px', marginBottom: '0.5rem' }}>
+        <span style={{ fontSize: '1.1rem' }}>{passed ? '✅' : '❌'}</span>
+        <div style={{ flex: 1 }}>
+          <div style={{ color: GLOW.text, fontWeight: 500, fontSize: '0.8rem' }}>{name}</div>
+          <div style={{ color: GLOW.muted, fontSize: '0.7rem' }}>{detail}</div>
+        </div>
+      </div>
+    );
+
+    const Safeguard = ({ threat, mitigation, pct }) => (
+      <div style={{ padding: '0.75rem', background: `${GLOW.primary}05`, borderRadius: '6px', marginBottom: '0.5rem', border: `1px solid ${GLOW.border}` }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
+          <span style={{ color: '#fca5a5', fontWeight: 500, fontSize: '0.8rem' }}>⚠ {threat}</span>
+          <span style={{ padding: '0.1rem 0.4rem', background: `${GLOW.secondary}20`, color: GLOW.secondary, borderRadius: '3px', fontSize: '0.65rem', fontWeight: 600 }}>{pct}%</span>
+        </div>
+        <div style={{ color: GLOW.muted, fontSize: '0.75rem' }}>{mitigation}</div>
+      </div>
+    );
+
+    const Step = ({ n, name, status }) => {
+      const colors = {
+        pending: { bg: 'transparent', border: 'rgba(255,255,255,0.08)', text: GLOW.muted },
+        active: { bg: `${GLOW.primary}10`, border: GLOW.primary, text: GLOW.primary },
+        done: { bg: `${GLOW.secondary}10`, border: GLOW.secondary, text: GLOW.secondary }
+      };
+      const c = colors[status];
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.6rem', background: c.bg, border: `1px solid ${c.border}`, borderRadius: '6px', marginBottom: '0.5rem', transition: 'all 0.3s' }}>
+          <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: status === 'done' ? `${GLOW.secondary}30` : 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', fontWeight: 600, color: c.text }}>
+            {status === 'done' ? '✓' : status === 'active' ? '●' : n}
+          </div>
+          <div style={{ flex: 1, color: GLOW.text, fontSize: '0.8rem' }}>{name}</div>
+          <div className={status === 'active' ? 'pulse' : ''} style={{ fontSize: '0.65rem', fontWeight: 500, color: c.text, textTransform: 'uppercase' }}>
+            {status === 'active' && '● '}{status}
+          </div>
+        </div>
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<PipelineDemo />);
+  </script>
+</body>
+</html>
